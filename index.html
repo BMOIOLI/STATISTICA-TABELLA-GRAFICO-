@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistica Meccanica: Parti dell'Auto</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 { color: #2c5282; margin-bottom: 10px; }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        /* Griglia Oggetti */
+        .items-grid {
+            font-size: 45px; 
+            background: #edf2f7;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+            border: 3px dashed #cbd5e0;
+            letter-spacing: 15px; 
+            min-height: 120px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Workspace */
+        .workspace {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .table-section, .chart-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            flex: 1;
+            min-width: 320px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        /* Tabella */
+        table { width: 100%; border-collapse: collapse; font-size: 18px; }
+        th, td { border: 2px solid #2c5282; padding: 10px; text-align: center; }
+        th { background-color: #2c5282; color: white; }
+        input[type="number"] { width: 65px; font-size: 18px; text-align: center; padding: 5px; border: 2px solid #cbd5e0; border-radius: 6px; }
+        
+        button {
+            background-color: #4299e1; color: white; border: none; padding: 12px 24px; font-size: 18px;
+            border-radius: 8px; cursor: pointer; margin-top: 15px; font-weight: bold; transition: all 0.2s;
+        }
+        button:hover { background-color: #2b6cb0; transform: translateY(-2px); }
+        .btn-success { background-color: #48bb78; }
+        .btn-danger { background-color: #f56565; }
+
+        /* Istogramma */
+        .bar-chart-container {
+            display: flex; align-items: flex-end; justify-content: space-around;
+            height: 220px; border-left: 3px solid #4a5568; border-bottom: 3px solid #4a5568; padding-bottom: 5px;
+            margin-top: 20px;
+        }
+        .bar-group { display: flex; flex-direction: column; align-items: center; width: 50px; }
+        .bar {
+            width: 35px; height: 0px; border-radius: 4px 4px 0 0; transition: height 0.6s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            display: flex; align-items: flex-start; justify-content: center; color: white; font-weight: bold; padding-top: 5px; font-size: 14px;
+        }
+        .bar-label { margin-top: 8px; font-size: 11px; font-weight: bold; color: #4a5568; }
+
+        /* Domande */
+        .questions { text-align: left; background: #fffaf0; padding: 25px; border-radius: 12px; border: 2px solid #ed8936; }
+        .question-item { margin-bottom: 15px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+        select, .text-input { font-size: 16px; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e0; background: white; }
+        
+        #feedback { margin-top: 20px; font-size: 20px; font-weight: bold; min-height: 30px; }
+        .controls { margin-top: 20px; display: none; gap: 15px; justify-content: center;}
+
+        /* Schermata finale */
+        #end-screen { display: none; padding: 40px; background: #edf2f7; border-radius: 20px; border: 3px solid #2c5282;}
+        .stat-card { background: white; padding: 20px; border-radius: 10px; margin: 15px 0; border-left: 8px solid #2c5282; text-align: left; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .stat-title { font-size: 16px; color: #718096; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .stat-value { font-size: 28px; color: #2d3748; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app-container">
+    <h1 id="main-title">🏎️ Officina Statistica: Inventario</h1>
+    <p>Conta i componenti nel magazzino, inserisci i dati e analizza moda e media.</p>
+    
+    <div class="items-grid" id="grid"></div>
+
+    <div class="workspace">
+        <div class="table-section">
+            <h3>📋 Registro Carico</h3>
+            <table>
+                <tr><th>Componente</th><th>Quantità</th></tr>
+                <tr><td id="name-0"></td><td><input type="number" id="in-0" min="0"></td></tr>
+                <tr><td id="name-1"></td><td><input type="number" id="in-1" min="0"></td></tr>
+                <tr><td id="name-2"></td><td><input type="number" id="in-2" min="0"></td></tr>
+                <tr><td id="name-3"></td><td><input type="number" id="in-3" min="0"></td></tr>
+                <tr><td id="name-4"></td><td><input type="number" id="in-4" min="0"></td></tr>
+            </table>
+            <button onclick="disegnaTutto()">1. Aggiorna Grafico 📊</button>
+        </div>
+
+        <div class="chart-section">
+            <h3>📈 Distribuzione Ricambi</h3>
+            <div class="bar-chart-container">
+                <div class="bar-group"><div class="bar" id="bar-0"></div><div class="bar-label" id="label-0"></div></div>
+                <div class="bar-group"><div class="bar" id="bar-1"></div><div class="bar-label" id="label-1"></div></div>
+                <div class="bar-group"><div class="bar" id="bar-2"></div><div class="bar-label" id="label-2"></div></div>
+                <div class="bar-group"><div class="bar" id="bar-3"></div><div class="bar-label" id="label-3"></div></div>
+                <div class="bar-group"><div class="bar" id="bar-4"></div><div class="bar-label" id="label-4"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="questions">
+        <h3>❓ Analisi del Capo Meccanico:</h3>
+        <div class="question-item">
+            <span>1. Qual è la <b>Moda</b> (pezzo più presente)?</span>
+            <select id="q-moda"></select>
+        </div>
+        <div class="question-item">
+            <span>2. Quanti pezzi ci sono in <b>Totale</b>?</span>
+            <input type="number" id="q-totale" class="text-input" min="0">
+        </div>
+        <button onclick="verificaTutto()" id="btn-check" class="btn-success">2. Verifica Inventario ✅</button>
+    </div>
+
+    <div id="feedback"></div>
+    <div class="controls" id="controls">
+        <button class="btn-success" onclick="prossimoEsercizio()">Nuovo Carico 🚛</button>
+        <button class="btn-danger" onclick="terminaAllenamento()">Chiudi e Report Finale 🛑</button>
+    </div>
+</div>
+
+<div class="container" id="end-screen">
+    <h1>🏆 Report Statistico Finale</h1>
+    
+    <div class="stat-card">
+        <div class="stat-title">Media Aritmetica (Pezzi per Categoria)</div>
+        <div class="stat-value" id="stat-media">0</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-title">Moda (Elemento Prevalente)</div>
+        <div class="stat-value" id="stat-moda-final">-</div>
+    </div>
+
+    <div class="stat-card" style="border-left-color: #48bb78;">
+        <div class="stat-title">Esercizi Completati Correttamente</div>
+        <div class="stat-value" id="stat-done">0</div>
+    </div>
+
+    <button onclick="location.reload()">Ricomincia Turno 🔄</button>
+</div>
+
+<script>
+    const theme = {
+        title: "Parti dell'Auto",
+        names: ["Volante", "Ruota", "Motore", "Faro", "Portiera"],
+        emojis: ["🎡", "🛞", "⚙️", "🔦", "🚪"],
+        colors: ["#4A5568", "#2D3748", "#E53E3E", "#ECC94B", "#3182CE"]
+    };
+
+    let currentCounts = [];
+    let stats = { completed: 0, totalMedia: 0, countMedia: 0 };
+
+    function prossimoEsercizio() {
+        document.getElementById('feedback').innerHTML = "";
+        document.getElementById('controls').style.display = "none";
+        document.getElementById('btn-check').style.display = "inline-block";
+
+        // Genera conteggi casuali tra 1 e 9
+        currentCounts = Array.from({length: 5}, () => Math.floor(Math.random() * 8) + 1);
+
+        // Genera icone mescolate
+        let itemsToDraw = [];
+        for(let i=0; i<5; i++) {
+            for(let c=0; c<currentCounts[i]; c++) itemsToDraw.push(theme.emojis[i]);
+            
+            // Reset tabella e labels
+            document.getElementById(`name-${i}`).innerHTML = `${theme.names[i]} ${theme.emojis[i]}`;
+            document.getElementById(`in-${i}`).value = "";
+            document.getElementById(`bar-${i}`).style.height = "0px";
+            document.getElementById(`bar-${i}`).innerText = "";
+            document.getElementById(`label-${i}`).innerText = theme.names[i].substring(0, 5) + ".";
+        }
+        
+        itemsToDraw.sort(() => Math.random() - 0.5);
+        document.getElementById('grid').innerHTML = itemsToDraw.join("");
+
+        // Popola select della moda
+        let selectHTML = `<option value="">Scegli...</option>`;
+        theme.names.forEach((name, i) => {
+            selectHTML += `<option value="${i}">${name}</option>`;
+        });
+        document.getElementById('q-moda').innerHTML = selectHTML;
+        document.getElementById('q-totale').value = "";
+    }
+
+    function disegnaTutto() {
+        for(let i=0; i<5; i++) {
+            let val = parseInt(document.getElementById(`in-${i}`).value) || 0;
+            let bar = document.getElementById(`bar-${i}`);
+            bar.style.height = (val * 20) + "px"; // Scala 1:20px
+            bar.style.backgroundColor = theme.colors[i];
+            bar.innerText = val > 0 ? val : "";
+        }
+    }
+
+    function verificaTutto() {
+        let feedback = document.getElementById('feedback');
+        let inputs = Array.from({length: 5}, (_, i) => parseInt(document.getElementById(`in-${i}`).value) || 0);
+        
+        // 1. Verifica tabella
+        let tableOk = inputs.every((v, i) => v === currentCounts[i]);
+        if (!tableOk) {
+            feedback.innerHTML = "❌ Errore nel conteggio. Riconta bene i pezzi in magazzino!";
+            feedback.style.color = "#E53E3E";
+            return;
+        }
+
+        // 2. Calcolo valori corretti
+        let totalSum = currentCounts.reduce((a, b) => a + b, 0);
+        let maxVal = Math.max(...currentCounts);
+        
+        // Gestione multimodale (anche se per semplicità controlliamo solo se l'utente ne sceglie una corretta)
+        let correctModaIndices = currentCounts.map((v, i) => v === maxVal ? i.toString() : null).filter(v => v !== null);
+
+        let userModa = document.getElementById('q-moda').value;
+        let userTotal = parseInt(document.getElementById('q-totale').value) || 0;
+
+        let modaOk = correctModaIndices.includes(userModa);
+        let totalOk = (userTotal === totalSum);
+
+        if (modaOk && totalOk) {
+            feedback.innerHTML = "🎉 ECCELLENTE! Inventario e analisi statistica corretti!";
+            feedback.style.color = "#48BB78";
+            stats.completed++;
+            // Aggiungiamo alla media storica
+            stats.totalMedia += (totalSum / 5);
+            stats.countMedia++;
+            
+            document.getElementById('btn-check').style.display = "none";
+            document.getElementById('controls').style.display = "flex";
+        } else {
+            feedback.innerHTML = "⚠️ La tabella è giusta, ma c'è un errore nella Moda o nel Totale. Guarda il grafico!";
+            feedback.style.color = "#DD6B20";
+        }
+    }
+
+    function terminaAllenamento() {
+        document.getElementById('app-container').style.display = "none";
+        document.getElementById('end-screen').style.display = "block";
+        
+        // Media finale degli esercizi fatti
+        let mediaFinale = stats.countMedia > 0 ? (stats.totalMedia / stats.countMedia) : 0;
+        document.getElementById('stat-media').innerText = mediaFinale.toFixed(2);
+        
+        // Moda dell'ultimo esercizio (per scopi illustrativi)
+        let max = Math.max(...currentCounts);
+        let modeNames = theme.names.filter((n, i) => currentCounts[i] === max);
+        document.getElementById('stat-moda-final').innerText = modeNames.join(", ");
+        
+        document.getElementById('stat-done').innerText = stats.completed;
+    }
+
+    window.onload = prossimoEsercizio;
+</script>
+</body>
+</html>
